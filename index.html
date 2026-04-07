@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vitaminas · CECAP 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#FAFAF5;--bg2:#EEE9DE;--green:#1C4432;--gmid:#2C6244;--glt:#EAF3EC;
+  --gold:#B87C0A;--golt:#FFF8E6;--red:#B03030;--rlt:#FEF0F0;
+  --tx:#18251E;--tx2:#445A4E;--tx3:#7A8A82;
+  --bdr:rgba(0,0,0,0.09);--bdr2:rgba(0,0,0,0.15);--wh:#FFFFFF;--rad:12px;--radsm:8px
+}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;font-size:15px;line-height:1.5}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:600;line-height:1.2}
+
+/* SCREENS */
+.screen{display:none;min-height:100vh}
+.screen.active{display:block}
+#screen-welcome.active{display:flex}
+
+/* ── WELCOME ── */
+#screen-welcome{flex-direction:column;align-items:center;justify-content:center;padding:2rem 1.5rem;background:var(--bg)}
+.wcard{background:var(--wh);border-radius:20px;padding:2.5rem 2rem;max-width:460px;width:100%;border:1px solid var(--bdr2);box-shadow:0 4px 24px rgba(0,0,0,0.07);text-align:center}
+.badge-top{display:inline-block;background:var(--green);color:#fff;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:4px 14px;border-radius:20px;margin-bottom:1.25rem}
+.wcard h1{font-size:2.1rem;color:var(--green);margin-bottom:.4rem}
+.wcard .sub{font-size:.85rem;color:var(--tx2);margin-bottom:1.75rem}
+.chips{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.75rem}
+.chip{background:var(--glt);color:var(--green);font-size:12px;font-weight:500;padding:4px 11px;border-radius:20px}
+.fname label{display:block;font-size:12px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem;text-align:left}
+.fname input{width:100%;padding:.75rem 1rem;border:1.5px solid var(--bdr2);border-radius:var(--radsm);font-size:1rem;font-family:inherit;color:var(--tx);background:var(--bg);outline:none;transition:border-color .2s;margin-bottom:1.25rem}
+.fname input:focus{border-color:var(--green)}
+.fname input.err{border-color:var(--red)}
+.btn-start{width:100%;padding:.875rem;background:var(--green);color:#fff;border:none;border-radius:var(--radsm);font-size:1rem;font-weight:600;font-family:inherit;cursor:pointer;transition:background .2s}
+.btn-start:hover{background:var(--gmid)}
+.note{font-size:12px;color:var(--tx3);margin-top:1rem}
+
+/* ── GAME ── */
+.ghdr{background:var(--green);color:#fff;padding:.9rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.ghdr h2{font-size:1.05rem;color:#fff;margin:0}
+.gplayer{font-size:12px;opacity:.7;margin-top:2px}
+.gstats{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.stat-pill{background:rgba(255,255,255,.15);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:500;white-space:nowrap}
+.prog-row{background:var(--gmid);height:4px}
+.prog-inner{height:100%;background:#A5D5B2;transition:width .4s ease}
+.rbar{background:var(--bg2);padding:.55rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;border-bottom:1px solid var(--bdr);flex-wrap:wrap}
+.rlabel{font-size:13px;font-weight:600;color:var(--tx2)}
+.rbadge{display:inline-block;background:var(--gold);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;margin-right:6px;text-transform:uppercase;letter-spacing:.05em}
+.rhint{font-size:12px;color:var(--tx3)}
+.fb-bar{padding:.55rem 1.5rem;font-size:13px;font-weight:500;display:none;border-bottom:1px solid var(--bdr)}
+.fb-bar.show{display:block}
+.fb-bar.ok{color:#1E6B30;background:#EAF6ED}
+.fb-bar.err{color:var(--red);background:var(--rlt)}
+.fact-bar{background:var(--green);color:#fff;padding:.7rem 1.5rem;font-size:13px;line-height:1.5;display:none;margin:.6rem 1.5rem;border-radius:var(--radsm)}
+.fact-bar.show{display:block}
+.fact-title{font-weight:700;font-size:13.5px;margin-bottom:2px;opacity:.9}
+.gbody{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:.9rem 1.5rem;max-width:980px;margin:0 auto}
+.colhead{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--tx3);margin-bottom:7px;padding-left:2px}
+.cards-col{display:flex;flex-direction:column;gap:6px}
+
+/* CARDS */
+.card{background:var(--wh);border:1.5px solid var(--bdr2);border-radius:var(--rad);padding:.75rem 1rem;cursor:pointer;transition:all .18s ease;position:relative;user-select:none}
+.card:hover:not(.matched):not(.disabled){border-color:var(--gmid);transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.07)}
+.card.selected{border-color:var(--gold);background:var(--golt);box-shadow:0 0 0 3px rgba(184,124,10,.14)}
+.card.matched{border-color:#4CAF50;background:#F0FBF2;cursor:default}
+.card.wrong-flash{border-color:var(--red);background:var(--rlt);animation:shk .35s ease}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.cname{font-family:'Fraunces',serif;font-size:1rem;font-weight:600;color:var(--green);margin-bottom:3px}
+.ctag{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;margin-bottom:2px}
+.tag-lipo{background:#FFF0D0;color:#8C5200}
+.tag-hidro{background:#D8EEFF;color:#003F80}
+.ctext{font-size:13px;color:var(--tx2);line-height:1.45}
+.mcheck{position:absolute;right:10px;top:10px;width:20px;height:20px;background:#4CAF50;border-radius:50%;display:none;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700}
+.card.matched .mcheck{display:flex}
+.hint-box{display:none;margin-top:6px;padding:5px 8px;background:rgba(184,124,10,.12);border-left:2px solid var(--gold);border-radius:0 4px 4px 0;font-size:11px;color:var(--gold);font-weight:500}
+.hint-box.show{display:block}
+
+/* ── MODAL ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:center;justify-content:center;padding:1rem}
+.modal-bg.show{display:flex}
+.mcard{background:#fff;border-radius:20px;padding:2.25rem 1.75rem;max-width:400px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.mcard h3{font-size:1.4rem;color:var(--green);margin-bottom:.4rem}
+.mcard p{font-size:13px;color:var(--tx2);margin-bottom:1rem}
+.mstats{display:flex;gap:1.5rem;justify-content:center;margin:1rem 0 1.5rem}
+.mstat .val{font-family:'Fraunces',serif;font-size:1.75rem;font-weight:600;color:var(--green);display:block}
+.mstat .lbl{font-size:12px;color:var(--tx3)}
+.mbtns{display:flex;flex-direction:column;gap:8px}
+.btn-primary{padding:.75rem;background:var(--green);color:#fff;border:none;border-radius:var(--radsm);font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;transition:background .2s}
+.btn-primary:hover{background:var(--gmid)}
+.btn-secondary{padding:.65rem;background:transparent;color:var(--tx2);border:1.5px solid var(--bdr2);border-radius:var(--radsm);font-size:14px;font-weight:500;font-family:inherit;cursor:pointer;transition:all .2s}
+.btn-secondary:hover{border-color:var(--green);color:var(--green)}
+
+/* ── SUMMARY ── */
+#screen-summary{padding:2rem 1.5rem;max-width:860px;margin:0 auto}
+#screen-summary.active{display:block}
+.shdr{text-align:center;margin-bottom:1.75rem}
+.shdr h2{font-size:2rem;color:var(--green);margin-bottom:.4rem}
+.shdr p{color:var(--tx2);font-size:.875rem}
+#dl-card{background:#fff;border:1px solid var(--bdr2);border-radius:16px;overflow:hidden;margin-bottom:1.5rem}
+.dch{background:var(--green);color:#fff;padding:1.25rem 1.5rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.dch h3{font-size:1.15rem;color:#fff;margin-bottom:3px}
+.dch .dsub{font-size:12px;opacity:.72}
+.dch .ddate{font-size:12px;opacity:.72;text-align:right;white-space:nowrap}
+.dcstudent{padding:.8rem 1.5rem;background:var(--glt);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bdr);flex-wrap:wrap;gap:.5rem}
+.dcstudent .sname{font-weight:600;font-size:1rem;color:var(--green)}
+.schips{display:flex;gap:7px;flex-wrap:wrap}
+.schip{background:#fff;border:1px solid var(--bdr2);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:500;color:var(--tx2)}
+table.dctable{width:100%;border-collapse:collapse;font-size:12.5px}
+table.dctable thead tr{background:var(--bg2)}
+table.dctable th{padding:7px 12px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tx3);border-bottom:1px solid var(--bdr)}
+table.dctable td{padding:8px 12px;border-bottom:1px solid var(--bdr);vertical-align:top;color:var(--tx2);line-height:1.4}
+table.dctable tr:last-child td{border-bottom:none}
+table.dctable tr:nth-child(even) td{background:var(--bg)}
+.nname{font-weight:600;color:var(--green);font-family:'Fraunces',serif;font-size:13px}
+.trick-cell{font-size:11px;color:var(--gold);font-style:italic}
+.dcfoot{padding:.7rem 1.5rem;background:var(--bg2);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;border-top:1px solid var(--bdr)}
+.dcfoot span{font-size:11px;color:var(--tx3);font-weight:500}
+.dl-row{display:flex;gap:10px;justify-content:center;margin-bottom:1rem;flex-wrap:wrap}
+.btn-dl{display:flex;align-items:center;gap:8px;padding:.7rem 1.5rem;border-radius:var(--radsm);font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;border:none;transition:all .2s}
+.btn-jpg{background:var(--green);color:#fff}
+.btn-jpg:hover{background:var(--gmid)}
+.btn-pdf{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+.btn-pdf:hover{background:var(--glt)}
+.btn-replay{display:block;margin:0 auto;padding:.6rem 1.5rem;background:transparent;color:var(--tx2);border:1.5px solid var(--bdr2);border-radius:var(--radsm);font-size:14px;font-weight:500;font-family:inherit;cursor:pointer;transition:all .2s}
+.btn-replay:hover{border-color:var(--green);color:var(--green)}
+
+@media(max-width:600px){
+  .gbody{grid-template-columns:1fr;padding:.75rem}
+  .ghdr{padding:.75rem 1rem}
+  #screen-summary{padding:1rem}
+  .dl-row{flex-direction:column;align-items:stretch}
+  .dctable th:nth-child(5),.dctable td:nth-child(5){display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ WELCOME ═══ -->
+<div id="screen-welcome" class="screen active">
+  <div class="wcard">
+    <div class="badge-top">CECAP · Culinaria Profesional 2026</div>
+    <h1>Las Vitaminas</h1>
+    <p class="sub">Micronutrientes I<br>Juego de emparejamiento</p>
+    <div class="chips">
+      <span class="chip">8 vitaminas</span>
+      <span class="chip">Ronda 1: funciones</span>
+      <span class="chip">Ronda 2: fuentes</span>
+      <span class="chip">Pistas disponibles</span>
+    </div>
+    <div class="fname">
+      <label for="sname">Tu nombre completo</label>
+      <input type="text" id="sname" placeholder="Ej: María García López" autocomplete="name">
+      <button class="btn-start" onclick="startGame()">Comenzar juego →</button>
+    </div>
+    <p class="note">Después de completar las dos rondas podrás descargar tu resumen de aprendizaje en JPG o PDF.</p>
+  </div>
+</div>
+
+<!-- ═══ GAME ═══ -->
+<div id="screen-game" class="screen">
+  <div class="ghdr">
+    <div>
+      <h2>Las Vitaminas — Emparejar</h2>
+      <div class="gplayer" id="gplayer"></div>
+    </div>
+    <div class="gstats">
+      <div class="stat-pill">⏱ <span id="timer">0:00</span></div>
+      <div class="stat-pill">✓ <span id="mc">0</span>/8</div>
+      <div class="stat-pill">✗ <span id="ec">0</span></div>
+    </div>
+  </div>
+  <div class="prog-row"><div class="prog-inner" id="prog" style="width:0%"></div></div>
+  <div class="rbar">
+    <div class="rlabel"><span class="rbadge" id="rbadge">Ronda 1</span><span id="rdesc">Empareja cada vitamina con su función principal</span></div>
+    <div class="rhint">Clic izquierda → luego derecha</div>
+  </div>
+  <div class="fb-bar" id="fbar"></div>
+  <div class="fact-bar" id="factbar"><div class="fact-title" id="ftitle"></div><div id="fbody"></div></div>
+  <div class="gbody">
+    <div><div class="colhead">Vitamina</div><div class="cards-col" id="lcol"></div></div>
+    <div><div class="colhead" id="rhead">Función principal</div><div class="cards-col" id="rcol"></div></div>
+  </div>
+</div>
+
+<!-- ═══ SUMMARY ═══ -->
+<div id="screen-summary" class="screen">
+  <div class="shdr">
+    <div class="badge-top">CECAP · Culinaria Profesional 2026</div>
+    <h2>Resumen de aprendizaje</h2>
+    <p>Guarda este resumen como referencia de estudio</p>
+  </div>
+  <div id="dl-card">
+    <div class="dch">
+      <div>
+        <h3>Las Vitaminas — Resumen de aprendizaje</h3>
+        <div class="dsub">Micronutrientes I · Culinaria Profesional 2026 · CECAP</div>
+      </div>
+      <div class="ddate" id="dcdate"></div>
+    </div>
+    <div class="dcstudent">
+      <span class="sname" id="dcname"></span>
+      <div class="schips">
+        <div class="schip" id="dctime"></div>
+        <div class="schip" id="dcerr"></div>
+      </div>
+    </div>
+    <table class="dctable">
+      <thead>
+        <tr>
+          <th style="width:14%">Vitamina</th>
+          <th style="width:10%">Tipo</th>
+          <th style="width:26%">Función principal</th>
+          <th style="width:26%">Fuente local guatemalteca</th>
+          <th style="width:24%">Truco culinario</th>
+        </tr>
+      </thead>
+      <tbody id="dctbody"></tbody>
+    </table>
+    <div class="dcfoot">
+      <span>CECAP · Amigos de Santa Cruz </span>
+      <span>Instructor: Christian Chacón</span>
+    </div>
+  </div>
+  <div class="dl-row">
+    <button class="btn-dl btn-jpg" onclick="dlJPG(event)">↓ Descargar imagen (JPG)</button>
+    <button class="btn-dl btn-pdf" onclick="dlPDF(event)">↓ Descargar PDF</button>
+  </div>
+  <button class="btn-replay" onclick="replay()">↩ Jugar de nuevo</button>
+</div>
+
+<!-- ═══ MODAL ═══ -->
+<div class="modal-bg" id="modal">
+  <div class="mcard">
+    <div style="font-size:2.5rem;margin-bottom:.5rem">🎉</div>
+    <h3 id="mtitle"></h3>
+    <p id="mmsg"></p>
+    <div class="mstats">
+      <div class="mstat"><span class="val" id="mtime">-</span><span class="lbl">Tiempo</span></div>
+      <div class="mstat"><span class="val" id="merr">-</span><span class="lbl">Errores</span></div>
+    </div>
+    <div class="mbtns" id="mbtns"></div>
+  </div>
+</div>
+
+<script>
+const VIT=[
+  {id:1,n:'Vitamina A',tag:'Liposoluble',tc:'tag-lipo',
+   fn:'Protege la vista nocturna, mantiene la piel y mucosas, y fortalece el sistema inmune',
+   src:'Ayote amarillo y zanahoria cocinados con aceite · chipilín · huevo',
+   trick:'Cocinar con aceite o crema: las vitaminas liposolubles necesitan grasa para absorberse correctamente',
+   hint:'Se relaciona con la vista nocturna, la piel y la inmunidad'},
+  {id:2,n:'Vitamina D',tag:'Liposoluble',tc:'tag-lipo',
+   fn:'Permite que el cuerpo absorba el calcio correctamente: esencial para huesos y dientes fuertes',
+   src:'Luz solar directa 15-30 min · huevo (yema) · sardinas y atún en lata',
+   trick:'15 minutos de sol en brazos y piernas varias veces a la semana basta en Guatemala',
+   hint:'La mayor parte no viene de la comida, sino de la exposición al sol'},
+  {id:3,n:'Vitamina E',tag:'Liposoluble',tc:'tag-lipo',
+   fn:'Antioxidante: protege las células del daño por radicales libres y ayuda a cicatrizar',
+   src:'Pepitoria (semillas de calabaza) · aguacate · aceite vegetal fresco · almendras',
+   trick:'El aceite pierde vitamina E cuando se recalienta o reutiliza. Siempre usar aceite fresco',
+   hint:'Es un antioxidante muy presente en la pepitoria y el aguacate'},
+  {id:4,n:'Vitamina K',tag:'Liposoluble',tc:'tag-lipo',
+   fn:'Esencial para la coagulación de la sangre y para mantener los huesos junto con el calcio',
+   src:'Chipilín · hierba mora · espinaca · brócoli · col rizada',
+   trick:'Saltear el chipilín con un poco de aceite mejora mucho la absorción de esta vitamina',
+   hint:'Se encuentra en todas las hojas verde oscuro como el chipilín y la hierba mora'},
+  {id:5,n:'Vitamina C',tag:'Hidrosoluble',tc:'tag-hidro',
+   fn:'Fortalece el sistema inmune, produce colágeno y triplica la absorción del hierro vegetal',
+   src:'Chile pimiento rojo · guayaba · marañón · brócoli · limón · papaya · tomate',
+   trick:'Agregar el limón AL FINAL del plato, nunca al inicio: el calor destruye esta vitamina',
+   hint:'El chile pimiento rojo tiene más de esta vitamina que la naranja'},
+  {id:6,n:'Vitamina B6',tag:'Hidrosoluble',tc:'tag-hidro',
+   fn:'Metabolismo de proteínas y producción de serotonina y dopamina: regula el ánimo y el sueño',
+   src:'Plátano · papa · pollo · aguacate · frijoles',
+   trick:'Su déficit puede causar depresión e irritabilidad. El plátano es la fuente más accesible',
+   hint:'Esta vitamina B está muy relacionada con el estado de ánimo y el sueño'},
+  {id:7,n:'Vitamina B9 (Folato)',tag:'Hidrosoluble',tc:'tag-hidro',
+   fn:'Formación de ADN y células nuevas. Crítica en el embarazo: previene malformaciones graves',
+   src:'Frijoles negros · aguacate · espinaca · brócoli · chía',
+   trick:'Muy sensible al calor. Consumir parte de las verduras poco cocidas o en ensalada cruda',
+   hint:'Es especialmente crítica durante el embarazo para prevenir malformaciones'},
+  {id:8,n:'Vitamina B12',tag:'Hidrosoluble',tc:'tag-hidro',
+   fn:'Mantiene el sistema nervioso sano y produce glóbulos rojos. Solo existe en alimentos animales',
+   src:'Huevo · leche · queso · carne · hígado de res · mariscos',
+   trick:'Las personas veganas DEBEN suplementarla. No hay fuente vegetal confiable de B12',
+   hint:'Es la única vitamina que solo se encuentra en alimentos de origen animal'}
+];
+
+let pname='',selL=null,mc=0,er=0,sec=0,tint=null,rnd=1,wa={},totErr=0,totSec=0;
+const N=VIT.length;
+
+const $=id=>document.getElementById(id);
+function sh(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function fmt(s){return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+function today(){return new Date().toLocaleDateString('es-GT',{year:'numeric',month:'long',day:'numeric'})}
+
+function startGame(){
+  const v=$('sname').value.trim();
+  if(!v){$('sname').classList.add('err');$('sname').focus();return}
+  $('sname').classList.remove('err');
+  pname=v;totErr=0;totSec=0;
+  $('screen-welcome').classList.remove('active');
+  $('screen-game').classList.add('active');
+  $('gplayer').textContent=pname;
+  build(1);
+}
+$('sname').addEventListener('keydown',e=>{if(e.key==='Enter')startGame()});
+
+function build(r){
+  rnd=r;mc=0;er=0;sec=0;selL=null;wa={};
+  clearInterval(tint);
+  tint=setInterval(()=>{sec++;$('timer').textContent=fmt(sec)},1000);
+  updSt();
+  $('fbar').className='fb-bar';
+  $('factbar').className='fact-bar';
+  $('rbadge').textContent=`Ronda ${r} de 2`;
+  if(r===1){$('rdesc').textContent='Empareja cada vitamina con su función principal';$('rhead').textContent='Función principal'}
+  else{$('rdesc').textContent='Ahora empareja cada vitamina con su fuente local guatemalteca';$('rhead').textContent='Fuente local guatemalteca'}
+
+  const lc=$('lcol');lc.innerHTML='';
+  VIT.forEach(v=>{
+    const c=document.createElement('div');c.className='card';c.dataset.id=v.id;
+    c.innerHTML=`<div class="mcheck">✓</div><div class="cname">${v.n}</div><span class="ctag ${v.tc}">${v.tag}</span><div class="hint-box" id="h${v.id}">Pista: ${v.hint}</div>`;
+    c.addEventListener('click',()=>cL(c,v));lc.appendChild(c);
+  });
+  const rc=$('rcol');rc.innerHTML='';
+  sh(VIT).forEach(v=>{
+    const c=document.createElement('div');c.className='card';c.dataset.id=v.id;
+    c.innerHTML=`<div class="mcheck">✓</div><div class="ctext">${r===1?v.fn:v.src}</div>`;
+    c.addEventListener('click',()=>cR(c,v));rc.appendChild(c);
+  });
+}
+
+function updSt(){
+  $('mc').textContent=mc;$('ec').textContent=er;
+  $('prog').style.width=(mc/N*100)+'%';
+}
+
+function cL(card,v){
+  if(card.classList.contains('matched')||card.classList.contains('disabled'))return;
+  document.querySelectorAll('#lcol .card.selected').forEach(c=>c.classList.remove('selected'));
+  card.classList.add('selected');selL={card,v};
+  $('fbar').className='fb-bar';$('factbar').className='fact-bar';
+}
+
+function cR(card,v){
+  if(!selL){showFB('Primero selecciona una vitamina de la izquierda.','err');return}
+  if(card.classList.contains('matched'))return;
+  if(selL.v.id===v.id){
+    mc++;
+    selL.card.classList.remove('selected');selL.card.classList.add('matched','disabled');
+    card.classList.add('matched','disabled');
+    const sv=selL.v;
+    showFact(sv.n,rnd===1?`Fuente: ${sv.src}  ·  Truco: ${sv.trick}`:`Función: ${sv.fn}  ·  Truco: ${sv.trick}`);
+    const hel=$(`h${sv.id}`);if(hel)hel.classList.remove('show');
+    selL=null;updSt();
+    if(mc===N){clearInterval(tint);totErr+=er;totSec+=sec;setTimeout(showModal,600)}
+  }else{
+    er++;
+    const wid=selL.v.id;wa[wid]=(wa[wid]||0)+1;
+    if(wa[wid]>=2){const hel=$(`h${wid}`);if(hel)hel.classList.add('show')}
+    card.classList.add('wrong-flash');selL.card.classList.add('wrong-flash');
+    const savedL=selL;
+    setTimeout(()=>{card.classList.remove('wrong-flash');savedL.card.classList.remove('wrong-flash','selected');if(selL===savedL)selL=null},450);
+    showFB('No es esa — intenta de nuevo. Después de 2 intentos aparece una pista en la tarjeta.','err');
+    updSt();
+  }
+}
+
+function showFB(msg,cls){const e=$('fbar');e.textContent=msg;e.className='fb-bar show '+cls;clearTimeout(e._t);e._t=setTimeout(()=>e.className='fb-bar',3500)}
+function showFact(t,b){$('ftitle').textContent='✓ '+t;$('fbody').textContent=b;$('factbar').className='fact-bar show';clearTimeout($('factbar')._t);$('factbar')._t=setTimeout(()=>$('factbar').className='fact-bar',6000)}
+
+function showModal(){
+  $('mtime').textContent=fmt(sec);$('merr').textContent=er;
+  const btns=$('mbtns');btns.innerHTML='';
+  if(rnd===1){
+    $('mtitle').textContent='¡Ronda 1 completada!';
+    $('mmsg').textContent='Ahora empareja cada vitamina con su fuente local guatemalteca.';
+    const b1=document.createElement('button');b1.className='btn-primary';b1.textContent='Continuar → Ronda 2: Fuentes';b1.onclick=()=>{$('modal').classList.remove('show');build(2)};btns.appendChild(b1);
+  }else{
+    $('mtitle').textContent='¡Juego completado!';
+    $('mmsg').textContent='Completaste las dos rondas. Revisa tu resumen de aprendizaje.';
+    const b1=document.createElement('button');b1.className='btn-primary';b1.textContent='Ver resumen y descargar';b1.onclick=showSum;btns.appendChild(b1);
+  }
+  const b2=document.createElement('button');b2.className='btn-secondary';b2.textContent='Seguir revisando';b2.onclick=()=>$('modal').classList.remove('show');btns.appendChild(b2);
+  $('modal').classList.add('show');
+}
+
+function showSum(){
+  $('modal').classList.remove('show');
+  $('screen-game').classList.remove('active');
+  $('screen-summary').classList.add('active');
+  $('dcdate').textContent=today();
+  $('dcname').textContent=pname;
+  $('dctime').textContent='Tiempo total: '+fmt(totSec);
+  $('dcerr').textContent='Errores totales: '+totErr;
+  const tb=$('dctbody');tb.innerHTML='';
+  VIT.forEach(v=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><div class="nname">${v.n}</div></td><td><span class="ctag ${v.tc}" style="font-size:10px;padding:2px 6px">${v.tag}</span></td><td>${v.fn}</td><td>${v.src}</td><td class="trick-cell">${v.trick}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function replay(){$('screen-summary').classList.remove('active');$('screen-welcome').classList.add('active');$('sname').value=pname}
+
+async function dlJPG(ev){
+  const btn=ev.currentTarget;btn.textContent='Generando...';btn.disabled=true;
+  try{
+    const c=await html2canvas($('dl-card'),{scale:2,useCORS:true,backgroundColor:'#ffffff'});
+    const a=document.createElement('a');a.download=`Vitaminas_CECAP_${pname.replace(/\s+/g,'_')}.jpg`;a.href=c.toDataURL('image/jpeg',.94);a.click();
+  }catch(e){alert('Error al generar la imagen. Probá con PDF.')}
+  btn.textContent='↓ Descargar imagen (JPG)';btn.disabled=false;
+}
+
+async function dlPDF(ev){
+  const btn=ev.currentTarget;btn.textContent='Generando PDF...';btn.disabled=true;
+  try{
+    const c=await html2canvas($('dl-card'),{scale:2,useCORS:true,backgroundColor:'#ffffff'});
+    const img=c.toDataURL('image/jpeg',.94);
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+    const pw=pdf.internal.pageSize.getWidth();
+    const ph=(c.height*pw)/c.width;
+    pdf.addImage(img,'JPEG',0,0,pw,Math.min(ph,pdf.internal.pageSize.getHeight()));
+    pdf.save(`Vitaminas_CECAP_${pname.replace(/\s+/g,'_')}.pdf`);
+  }catch(e){alert('Error al generar el PDF.')}
+  btn.textContent='↓ Descargar PDF';btn.disabled=false;
+}
+</script>
+</body>
+</html>
